@@ -1,87 +1,65 @@
+import 'package:aune_app/presentation/common/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:responsive_sizer/responsive_sizer.dart';
 
-final TextStyle kcDisplayStyle = GoogleFonts.varta(
-  color: Colors.black,
-  fontSize: 20.sp,
-  fontWeight: FontWeight.w400,
+/// Modern, clean type scale using Plus Jakarta Sans.
+/// The brand mark "Aune / Livi" keeps Overlock (see CustomAppName).
+
+TextStyle _base({
+  double fontSize = 14,
+  FontWeight fontWeight = FontWeight.w400,
+  Color color = kcInk700,
+  double height = 1.35,
+  double letterSpacing = 0,
+}) {
+  return GoogleFonts.plusJakartaSans(
+    fontSize: fontSize,
+    fontWeight: fontWeight,
+    color: color,
+    height: height,
+    letterSpacing: letterSpacing,
+  );
+}
+
+/// Display
+final TextStyle kcDisplayStyle =
+    _base(fontSize: 32, fontWeight: FontWeight.w800, color: kcInk900, height: 1.15, letterSpacing: -0.5);
+final TextStyle kcDisplayWhiteStyle = kcDisplayStyle.copyWith(color: kcWhite);
+final TextStyle kcDisplayBoldStyle = kcDisplayStyle;
+final TextStyle kcDisplayBoldWhiteStyle = kcDisplayStyle.copyWith(color: kcWhite);
+
+/// Title
+final TextStyle kcTitleStyle =
+    _base(fontSize: 22, fontWeight: FontWeight.w700, color: kcInk900, height: 1.2, letterSpacing: -0.3);
+final TextStyle kcTitleWhiteStyle = kcTitleStyle.copyWith(color: kcWhite);
+final TextStyle kcTitleBoldStyle = kcTitleStyle.copyWith(fontWeight: FontWeight.w800);
+final TextStyle kcTitleBoldWhiteStyle = kcTitleBoldStyle.copyWith(color: kcWhite);
+
+/// Subtitle
+final TextStyle kcSubtitleStyle =
+    _base(fontSize: 17, fontWeight: FontWeight.w600, color: kcInk900);
+final TextStyle kcSubtitleWhiteStyle = kcSubtitleStyle.copyWith(color: kcWhite);
+final TextStyle kcSubtitleBoldStyle = kcSubtitleStyle.copyWith(fontWeight: FontWeight.w700);
+final TextStyle kcSubtitleBoldWhiteStyle = kcSubtitleBoldStyle.copyWith(color: kcWhite);
+
+/// Body
+final TextStyle kcBodyStyle =
+    _base(fontSize: 15, fontWeight: FontWeight.w400, color: kcInk500, height: 1.5);
+final TextStyle kcBodyWhiteStyle = kcBodyStyle.copyWith(color: kcWhite);
+final TextStyle kcBodyBoldStyle = kcBodyStyle.copyWith(fontWeight: FontWeight.w600, color: kcInk700);
+final TextStyle kcBodyBoldWhiteStyle = kcBodyBoldStyle.copyWith(color: kcWhite);
+
+/// Caption / meta
+final TextStyle kcCaptionStyle =
+    _base(fontSize: 12.5, fontWeight: FontWeight.w400, color: kcInk500, letterSpacing: 0.2);
+final TextStyle kcCaptionWhiteStyle = kcCaptionStyle.copyWith(color: kcWhite);
+final TextStyle kcCaptionBoldStyle = kcCaptionStyle.copyWith(fontWeight: FontWeight.w600, color: kcInk700);
+final TextStyle kcCaptionBoldWhiteStyle = kcCaptionBoldStyle.copyWith(color: kcWhite);
+
+/// Label (small overline-style for tags / chips)
+final TextStyle kcLabelStyle = _base(
+  fontSize: 11.5,
+  fontWeight: FontWeight.w700,
+  color: kcPrimaryColor,
+  letterSpacing: 1.2,
 );
-
-final TextStyle kcDisplayWhiteStyle =
-    kcDisplayStyle.copyWith(color: Colors.white);
-
-final TextStyle kcDisplayBoldStyle = GoogleFonts.varta(
-  color: Colors.black,
-  fontSize: 20.sp,
-  fontWeight: FontWeight.bold,
-);
-
-final TextStyle kcDisplayBoldWhiteStyle =
-    kcDisplayBoldStyle.copyWith(color: Colors.white);
-
-/// Title Text Styles
-
-final TextStyle kcTitleStyle = GoogleFonts.varta(
-  color: Colors.black,
-  fontSize: 18.sp,
-  fontWeight: FontWeight.w500,
-);
-
-final TextStyle kcTitleWhiteStyle = kcTitleStyle.copyWith(color: Colors.white);
-
-final TextStyle kcTitleBoldStyle =
-    kcTitleStyle.copyWith(fontWeight: FontWeight.bold);
-
-final TextStyle kcTitleBoldWhiteStyle =
-    kcTitleBoldStyle.copyWith(color: Colors.white);
-
-/// Subtitle Text Styles
-
-final TextStyle kcSubtitleStyle = GoogleFonts.varta(
-  color: Colors.black,
-  fontSize: 16.sp,
-  fontWeight: FontWeight.w400,
-);
-
-final TextStyle kcSubtitleWhiteStyle =
-    kcSubtitleStyle.copyWith(color: Colors.white);
-
-final TextStyle kcSubtitleBoldStyle =
-    kcSubtitleStyle.copyWith(fontWeight: FontWeight.bold);
-
-final TextStyle kcSubtitleBoldWhiteStyle =
-    kcSubtitleBoldStyle.copyWith(color: Colors.white);
-
-/// Body Text Styles
-
-final TextStyle kcBodyStyle = GoogleFonts.varta(
-  color: Colors.black,
-  fontWeight: FontWeight.w400,
-  fontSize: 16.sp,
-);
-
-final TextStyle kcBodyWhiteStyle = kcBodyStyle.copyWith(color: Colors.white);
-
-final TextStyle kcBodyBoldStyle =
-    kcBodyStyle.copyWith(fontWeight: FontWeight.bold);
-
-final TextStyle kcBodyBoldWhiteStyle =
-    kcBodyBoldStyle.copyWith(color: Colors.white);
-
-// Caption Text Styles
-
-final TextStyle kcCaptionStyle = GoogleFonts.varta(
-  color: Colors.black,
-  fontSize: 13.sp,
-  fontWeight: FontWeight.w400,
-);
-
-final TextStyle kcCaptionWhiteStyle =
-    kcCaptionStyle.copyWith(color: Colors.white);
-
-final TextStyle kcCaptionBoldStyle =
-    kcCaptionStyle.copyWith(fontWeight: FontWeight.bold);
-
-final TextStyle kcCaptionBoldWhiteStyle =
-    kcCaptionBoldStyle.copyWith(color: Colors.white);

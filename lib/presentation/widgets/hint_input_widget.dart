@@ -1,11 +1,14 @@
+import 'package:aune_app/presentation/common/app_colors.dart';
 import 'package:aune_app/presentation/common/app_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:responsive_sizer/responsive_sizer.dart';
 
+/// Modern outlined text input with an above-field label, smooth focus border
+/// animation, and clean spacing. Replaces the old hint-only field.
 // ignore: must_be_immutable
-class HintInputWidget extends StatelessWidget {
+class HintInputWidget extends StatefulWidget {
   final String label;
+  final String? hint;
   final TextInputAction textInputAction;
   final List<TextInputFormatter>? inputFormatters;
   final TextInputType keyboardType;
@@ -15,8 +18,7 @@ class HintInputWidget extends StatelessWidget {
   final String identifier;
   int maxLines;
   bool obscureText;
-  String initialValues = '';
-  Color textColor;
+  String initialValues;
   int? maxLenght;
   Widget? icon;
   Widget? suffixIcon;
@@ -27,11 +29,12 @@ class HintInputWidget extends StatelessWidget {
   Function()? onTap;
   bool isEnabled;
   final EdgeInsetsGeometry contentPadding;
-  final Color focusBorderColor;
+  final bool showLabel;
 
   HintInputWidget({
     super.key,
     required this.label,
+    this.hint,
     required this.textInputAction,
     required this.keyboardType,
     this.validator,
@@ -40,7 +43,6 @@ class HintInputWidget extends StatelessWidget {
     this.initialValues = '',
     this.obscureText = false,
     this.maxLines = 1,
-    this.textColor = Colors.white,
     this.maxLenght,
     this.icon,
     this.onChange,
@@ -50,73 +52,122 @@ class HintInputWidget extends StatelessWidget {
     this.onSubmitted,
     this.isEnabled = true,
     this.contentPadding =
-        const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
+        const EdgeInsets.symmetric(vertical: 18, horizontal: 18),
     this.onEditingComplete,
     required this.identifier,
     this.inputFormatters,
-    this.focusBorderColor = Colors.white,
+    this.showLabel = true,
   });
+
+  @override
+  State<HintInputWidget> createState() => _HintInputWidgetState();
+}
+
+class _HintInputWidgetState extends State<HintInputWidget> {
+  late FocusNode _focusNode;
+  bool _focused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode = widget.focusNode ?? FocusNode();
+    _focusNode.addListener(_handleFocus);
+  }
+
+  void _handleFocus() {
+    if (mounted) setState(() => _focused = _focusNode.hasFocus);
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_handleFocus);
+    if (widget.focusNode == null) _focusNode.dispose();
+    super.dispose();
+  }
+
+  OutlineInputBorder _border(Color color, {double width = 1.2}) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: color, width: width),
+      );
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      identifier: identifier,
-      child: TextFormField(
-        inputFormatters: inputFormatters,
-        textInputAction: textInputAction,
-        keyboardType: keyboardType,
-        obscureText: obscureText,
-        maxLines: maxLines,
-        controller: controller ??
-            (initialValues.isNotEmpty
-                ? TextEditingController(text: initialValues)
-                : null),
-        validator: validator,
-        autofocus: false,
-        maxLength: maxLenght,
-        onSaved: onSaved,
-        onChanged: onChange,
-        enabled: isEnabled,
-        onEditingComplete: onEditingComplete,
-        onFieldSubmitted: onSubmitted,
-        onTap: onTap,
-        focusNode: focusNode,
-        style: kcBodyStyle.copyWith(fontSize: 16),
-        cursorColor: Colors.black,
-        cursorWidth: 2,
-        cursorHeight: 18,
-        decoration: InputDecoration(
-          fillColor: Colors.white,
-          filled: true,
-          suffixIcon: suffixIcon,
-          prefixIcon: icon,
-          contentPadding: contentPadding,
-          hintText: label,
-          errorStyle: kcBodyBoldStyle.copyWith(
-            color: Colors.red,
+      identifier: widget.identifier,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.showLabel) ...[
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 8),
+              child: Text(
+                widget.label,
+                style: kcCaptionBoldStyle.copyWith(
+                  color: _focused ? kcPrimaryColor : kcInk700,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ],
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: _focused
+                  ? [
+                      BoxShadow(
+                        color: kcPrimaryColor.withOpacity(0.10),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: TextFormField(
+              inputFormatters: widget.inputFormatters,
+              textInputAction: widget.textInputAction,
+              keyboardType: widget.keyboardType,
+              obscureText: widget.obscureText,
+              maxLines: widget.maxLines,
+              controller: widget.controller ??
+                  (widget.initialValues.isNotEmpty
+                      ? TextEditingController(text: widget.initialValues)
+                      : null),
+              validator: widget.validator,
+              autofocus: false,
+              maxLength: widget.maxLenght,
+              onSaved: widget.onSaved,
+              onChanged: widget.onChange,
+              enabled: widget.isEnabled,
+              onEditingComplete: widget.onEditingComplete,
+              onFieldSubmitted: widget.onSubmitted,
+              onTap: widget.onTap,
+              focusNode: _focusNode,
+              style: kcBodyStyle.copyWith(color: kcInk900, fontSize: 15.5),
+              cursorColor: kcPrimaryColor,
+              cursorWidth: 2,
+              decoration: InputDecoration(
+                fillColor: kcWhite,
+                filled: true,
+                suffixIcon: widget.suffixIcon,
+                prefixIcon: widget.icon,
+                contentPadding: widget.contentPadding,
+                hintText: widget.hint ?? widget.label,
+                hintStyle:
+                    kcBodyStyle.copyWith(color: kcInk300, fontSize: 14.5),
+                errorStyle: kcCaptionStyle.copyWith(color: kcDanger),
+                counterText: '',
+                border: _border(kcInk200),
+                enabledBorder: _border(kcInk200),
+                focusedBorder: _border(kcPrimaryColor, width: 1.6),
+                errorBorder: _border(kcDanger),
+                focusedErrorBorder: _border(kcDanger, width: 1.6),
+                errorMaxLines: 3,
+              ),
+            ),
           ),
-          hintStyle: kcBodyStyle.copyWith(
-              color: const Color(0xFF9FACBD), fontSize: 15),
-          focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(6),
-              borderSide: const BorderSide(
-                color: Colors.red,
-                width: 0.5,
-              )),
-          errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(6),
-              borderSide: const BorderSide(
-                color: Colors.red,
-                width: 0.5,
-              )),
-          focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(6),
-              borderSide: BorderSide(color: focusBorderColor, width: 0)),
-          enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(6),
-              borderSide: const BorderSide(color: Colors.white, width: 0)),
-          errorMaxLines: 4,
-        ),
+        ],
       ),
     );
   }

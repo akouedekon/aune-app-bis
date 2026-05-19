@@ -3,16 +3,16 @@ import 'package:aune_app/presentation/common/app_style.dart';
 import 'package:aune_app/presentation/widgets/custom_progress.dart';
 import 'package:flutter/material.dart';
 
-class AppMaterialButton extends StatelessWidget {
+/// A modern, animated, pill-shaped material button with primary / secondary /
+/// ghost variants. Includes a subtle press-scale animation.
+class AppMaterialButton extends StatefulWidget {
   final VoidCallback? onPressed;
   final Color backgroundColor;
   final Color foregroundColor;
   final String? text;
   final Widget? child;
   final Widget? leading;
-  final MainAxisAlignment leadingAlignment;
   final Widget? trailing;
-  final MainAxisAlignment trailingAlignment;
   final String identifier;
   final bool isLoading;
   final double? minWidth;
@@ -20,113 +20,166 @@ class AppMaterialButton extends StatelessWidget {
   final bool rounded;
   final double height;
   final bool disabled;
+  final bool elevated;
+  final Gradient? gradient;
+  final BorderSide? side;
 
-  AppMaterialButton({
+  const AppMaterialButton({
     super.key,
     this.onPressed,
     this.backgroundColor = kcPrimaryColor,
-    this.foregroundColor = Colors.white,
+    this.foregroundColor = kcWhite,
     this.text,
     this.child,
     this.leading,
-    this.leadingAlignment = MainAxisAlignment.start,
     this.trailing,
-    this.trailingAlignment = MainAxisAlignment.end,
     required this.identifier,
     this.isLoading = false,
     this.minWidth,
     this.autoResize = false,
-    this.rounded = false,
-    this.height = 48,
+    this.rounded = true,
+    this.height = 54,
     this.disabled = false,
+    this.elevated = false,
+    this.gradient,
+    this.side,
+  }) : assert(text != null || child != null);
+
+  /// Outlined / ghost variant
+  factory AppMaterialButton.outlined({
+    Key? key,
+    required String identifier,
+    VoidCallback? onPressed,
+    String? text,
+    Widget? child,
+    Widget? leading,
+    Widget? trailing,
+    bool isLoading = false,
+    bool disabled = false,
+    double height = 54,
+    Color borderColor = kcPrimaryColor,
+    Color foregroundColor = kcPrimaryColor,
   }) {
-    assert(text != null || child != null);
+    return AppMaterialButton(
+      key: key,
+      identifier: identifier,
+      onPressed: onPressed,
+      text: text,
+      child: child,
+      leading: leading,
+      trailing: trailing,
+      isLoading: isLoading,
+      disabled: disabled,
+      height: height,
+      backgroundColor: Colors.transparent,
+      foregroundColor: foregroundColor,
+      side: BorderSide(color: borderColor, width: 1.4),
+    );
+  }
+
+  @override
+  State<AppMaterialButton> createState() => _AppMaterialButtonState();
+}
+
+class _AppMaterialButtonState extends State<AppMaterialButton> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (widget.disabled || widget.isLoading) return;
+    setState(() => _pressed = value);
   }
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constraints) {
-      return Opacity(
-        opacity: disabled ? 0.3 : 1.0,
-        child: Semantics(
-          identifier: identifier,
+    final bool isDisabled = widget.disabled || widget.isLoading;
+    final BorderRadius radius =
+        BorderRadius.circular(widget.rounded ? widget.height / 2 : 12);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double width = widget.minWidth ??
+            (widget.autoResize ? double.nan : constraints.maxWidth);
+
+        return Semantics(
+          identifier: widget.identifier,
           button: true,
-          child: MaterialButton(
-            onPressed: disabled ? null : onPressed,
-            disabledColor: backgroundColor,
-            color: backgroundColor,
-            minWidth: minWidth ?? (autoResize ? 0 : constraints.maxWidth),
-            height: height,
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(rounded ? 50 : 5)),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              mainAxisSize: autoResize ? MainAxisSize.min : MainAxisSize.max,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                if (autoResize && leading == null) ...[
-                  const SizedBox.shrink(),
-                ] else ...[
-                  Flexible(
-                    child: Row(
-                      mainAxisAlignment: leadingAlignment,
-                      mainAxisSize:
-                          autoResize ? MainAxisSize.min : MainAxisSize.max,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        leading ?? const SizedBox(),
-                      ],
-                    ),
-                  ),
-                ],
-                Flexible(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize:
-                        autoResize ? MainAxisSize.min : MainAxisSize.max,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      if (isLoading) ...[
-                        CustomProgress(),
-                      ],
-                      if (!isLoading) ...[
-                        if (child != null) ...[
-                          child!,
-                        ],
-                        if (text != null) ...[
-                          Flexible(
-                            child: Text(
-                              text!,
-                              style: kcBodyBoldStyle.copyWith(
-                                  color: foregroundColor, fontSize: 15),
-                              overflow: TextOverflow.ellipsis,
-                            ),
+          enabled: !isDisabled,
+          child: GestureDetector(
+            onTapDown: (_) => _setPressed(true),
+            onTapCancel: () => _setPressed(false),
+            onTapUp: (_) => _setPressed(false),
+            onTap: isDisabled ? null : widget.onPressed,
+            child: AnimatedScale(
+              scale: _pressed ? 0.98 : 1.0,
+              duration: const Duration(milliseconds: 120),
+              curve: Curves.easeOut,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: widget.autoResize ? null : width,
+                height: widget.height,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                decoration: BoxDecoration(
+                  color: widget.gradient == null
+                      ? (isDisabled
+                          ? widget.backgroundColor.withOpacity(0.5)
+                          : widget.backgroundColor)
+                      : null,
+                  gradient: isDisabled ? null : widget.gradient,
+                  borderRadius: radius,
+                  border: widget.side != null
+                      ? Border.fromBorderSide(widget.side!)
+                      : null,
+                  boxShadow: widget.elevated && !isDisabled
+                      ? [
+                          BoxShadow(
+                            color: (widget.gradient != null
+                                    ? kcPrimaryColor
+                                    : widget.backgroundColor)
+                                .withOpacity(_pressed ? 0.18 : 0.30),
+                            blurRadius: _pressed ? 14 : 22,
+                            offset: Offset(0, _pressed ? 6 : 12),
                           ),
                         ]
-                      ],
-                    ],
-                  ),
+                      : null,
                 ),
-                if (autoResize && trailing == null) ...[
-                  const SizedBox.shrink(),
-                ] else ...[
-                  Flexible(
-                    child: Row(
-                      mainAxisAlignment: trailingAlignment,
-                      mainAxisSize:
-                          autoResize ? MainAxisSize.min : MainAxisSize.max,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        trailing ?? const SizedBox(),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize:
+                      widget.autoResize ? MainAxisSize.min : MainAxisSize.max,
+                  children: [
+                    if (widget.leading != null && !widget.isLoading) ...[
+                      widget.leading!,
+                      const SizedBox(width: 10),
+                    ],
+                    if (widget.isLoading)
+                      const CustomProgress()
+                    else if (widget.child != null)
+                      widget.child!
+                    else
+                      Flexible(
+                        child: Text(
+                          widget.text!,
+                          textAlign: TextAlign.center,
+                          style: kcBodyBoldStyle.copyWith(
+                            color: widget.foregroundColor,
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.2,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    if (widget.trailing != null && !widget.isLoading) ...[
+                      const SizedBox(width: 10),
+                      widget.trailing!,
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }

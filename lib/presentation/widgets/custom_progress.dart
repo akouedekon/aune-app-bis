@@ -1,28 +1,31 @@
-// ignore: must_be_immutable
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-// ignore: must_be_immutable
 class CustomProgress extends StatelessWidget {
-  Color? color;
+  final Color color;
+  final double size;
+  final double strokeWidth;
 
-  CustomProgress({super.key, this.color = Colors.white});
+  const CustomProgress({
+    super.key,
+    this.color = Colors.white,
+    this.size = 24,
+    this.strokeWidth = 2,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Platform.isIOS
-        ? CupertinoActivityIndicator(
-            color: color,
-          )
-        : SizedBox(
-            width: 30,
-            height: 30,
-            child: CircularProgressIndicator(
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Platform.isIOS
+          ? CupertinoActivityIndicator(color: color)
+          : CircularProgressIndicator(
               color: color,
-              strokeWidth: 1.5,
+              strokeWidth: strokeWidth,
             ),
-          );
+    );
   }
 }

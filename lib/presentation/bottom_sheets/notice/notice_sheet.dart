@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:aune_app/presentation/common/app_colors.dart';
-import 'package:aune_app/presentation/common/ui_helpers.dart';
+import 'package:aune_app/presentation/common/app_style.dart';
 import 'package:stacked/stacked.dart';
 import 'package:stacked_services/stacked_services.dart';
 
@@ -22,30 +22,52 @@ class NoticeSheet extends StackedView<NoticeSheetModel> {
     Widget? child,
   ) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+      padding: const EdgeInsets.fromLTRB(22, 14, 22, 28),
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: kcWhite,
         borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(10),
-          topRight: Radius.circular(10),
+          topLeft: Radius.circular(28),
+          topRight: Radius.circular(28),
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            request.title!,
-            style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900),
+          // Grip handle
+          Center(
+            child: Container(
+              width: 44,
+              height: 5,
+              decoration: BoxDecoration(
+                color: kcInk100,
+                borderRadius: BorderRadius.circular(99),
+              ),
+            ),
           ),
-          verticalSpaceTiny,
+          const SizedBox(height: 20),
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: kcPrimarySurface,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(Icons.info_outline_rounded,
+                color: kcPrimaryColor, size: 24),
+          ),
+          const SizedBox(height: 14),
           Text(
-            request.description!,
-            style: const TextStyle(fontSize: 14, color: kcMediumGrey),
-            maxLines: 3,
+            request.title ?? '',
+            style: kcTitleBoldStyle.copyWith(fontSize: 20),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            request.description ?? '',
+            style: kcBodyStyle.copyWith(fontSize: 14, height: 1.5),
             softWrap: true,
           ),
-          verticalSpaceLarge,
+          const SizedBox(height: 12),
         ],
       ),
     );
